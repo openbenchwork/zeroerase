@@ -1,0 +1,42 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test-and-evidence:
+    name: tests + deterministic evidence + build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.11.32"
+          enable-cache: true
+      - name: Sync locked environment
+        run: uv sync --locked --extra dev
+      - name: Lint
+        run: uv run ruff check .
+      - name: Tests
+        run: uv run pytest -q
+      - name: Gate freshness check
+        run: uv run python experiments/check_gate.py --check
+      - name: Regenerate all evidence from real pinned runs
+        run: |
+          uv run python experiments/run_pipelines.py
+          uv run python experiments/run_controls.py
+          uv run python experiments/run_repairs.py
+          uv run python experiments/check_gate.py
+      - name: Verify reports are reproducible and gate stays fresh
+        run: |
+          git diff --exit-code -- reports/
+          uv run python experiments/check_gate.py --check
+      - name: Build wheel and sdist
+        run: uv build

@@ -1,0 +1,142 @@
+{
+  "all_success_passed": true,
+  "criteria": [
+    {
+      "description": "exercise 180 real scikit-learn/SciPy/XGBoost pipelines with independently recorded cell provenance",
+      "id": "S1",
+      "observed": {
+        "pipelines": {
+          "errors": 0,
+          "executed": 180,
+          "reported": {
+            "affected_pipelines": 180,
+            "errors": 0,
+            "executed": 180,
+            "total": 180
+          },
+          "total": 180
+        }
+      },
+      "passed": true,
+      "threshold": "pipelines.executed == 180 and errors == 0"
+    },
+    {
+      "description": "recover every deliberately lost numerical zero across at least 5,000 labelled cell transitions",
+      "id": "S2",
+      "observed": {
+        "cells": {
+          "detected": 6588,
+          "false_negatives": 0,
+          "reported": {
+            "detected": 6588,
+            "false_negatives": 0,
+            "spurious_flags": 0,
+            "truth_count": 6588
+          },
+          "truth_count": 6588
+        }
+      },
+      "passed": true,
+      "threshold": "cells.truth_count >= 5000 and cells.false_negatives == 0"
+    },
+    {
+      "description": "produce no more than one false alarm across 80 clean pipelines, including explicit sparse zeros and intentional missing values",
+      "id": "S3",
+      "observed": {
+        "controls": {
+          "errors": 0,
+          "executed": 80,
+          "false_positive_rate": 0.0,
+          "false_positives": 0,
+          "reported": {
+            "false_positive_rate": 0.0,
+            "false_positives": 0,
+            "total": 80
+          },
+          "total": 80
+        }
+      },
+      "passed": true,
+      "threshold": "controls.total == 80 and controls.false_positives <= 1"
+    },
+    {
+      "description": "repair 60 affected pipelines and verify resulting numerical feature states using DMatrix.get_data()",
+      "id": "S4",
+      "observed": {
+        "repairs": {
+          "exact_numeric_state": 60,
+          "reported": {
+            "exact_numeric_state": 60,
+            "total": 60
+          },
+          "total": 60
+        }
+      },
+      "passed": true,
+      "threshold": "repairs.exact_numeric_state == 60"
+    },
+    {
+      "description": "preserve sparsity on 20 high-cardinality datasets each with >=10,000 output columns",
+      "id": "S5",
+      "observed": {
+        "repairs": {
+          "all_ge_10000_columns": true,
+          "dense_materializations": 0,
+          "high_cardinality_cases": 20,
+          "median_bytes_vs_dense": 0.0005504555130256801,
+          "min_output_columns": 10002,
+          "reported": {
+            "dense_materializations": 0,
+            "high_cardinality_cases": 20,
+            "median_bytes_vs_dense": 0.0005504555130256801
+          }
+        }
+      },
+      "passed": true,
+      "threshold": "repairs.median_bytes_vs_dense <= 0.05 and repairs.dense_materializations == 0"
+    }
+  ],
+  "evidence_sha256": {
+    "cells.json": "d53cba69edc5ea4adcfa6ca4cd9547648240afce6b5efa7940b1ddac9e818022",
+    "controls.json": "96cf1ec58744303166a8ae84dead507ec023c51508c7f16db9d623c246f514c4",
+    "pipelines.json": "b04a391e4743d8d6150cea6949cc35a9e5a6a29109d67a35622a730b2e2aaf59",
+    "repairs.json": "b0ace698eb4375fe938b4fbadc40a55438ea85f1eb2f97717d31a5fbd3d81c1d"
+  },
+  "gate_passed": true,
+  "gate_source": "GATE.md (pre-registered, copied from proposals/batch-11-codex.md)",
+  "kill_criteria": [
+    {
+      "description": "any repair changes a legitimate missing observation into an observed zero",
+      "id": "K1",
+      "observed": {
+        "repairs": {
+          "missing_changed": 0,
+          "valid_rows": 80
+        }
+      },
+      "triggered": false
+    },
+    {
+      "description": "any repair alters a categorical feature's original sparse representation",
+      "id": "K2",
+      "observed": {
+        "repairs": {
+          "categorical_changed": 0
+        }
+      },
+      "triggered": false
+    },
+    {
+      "description": "repair verification requires fitting an XGBoost model to demonstrate the result",
+      "id": "K3",
+      "observed": {
+        "runtime": {
+          "booster_fit_calls": 0
+        }
+      },
+      "triggered": false
+    }
+  ],
+  "kill_triggered": false,
+  "schema": "zeroerase.gate/v1"
+}

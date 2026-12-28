@@ -1,0 +1,62 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "zeroerase"
+version = "0.1.0"
+description = "Find where preprocessing turns legitimate numerical zeros into missing values and repair them without densifying"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+license = "Apache-2.0"
+authors = [{ name = "zeroerase contributors" }]
+keywords = ["xgboost", "scikit-learn", "preprocessing", "sparse", "zeros", "provenance"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Developers",
+  "Intended Audience :: Science/Research",
+  "Programming Language :: Python :: 3.12",
+]
+dependencies = [
+  "numpy==2.5.5",
+  "scipy==1.18.1",
+  "scikit-learn==1.10.0",
+  "pandas==3.1.2",
+  "xgboost-cpu==3.0.5",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.3,<10",
+  "ruff>=0.8,<1",
+]
+
+[project.urls]
+Homepage = "https://github.com/openbenchwork/zeroerase"
+Repository = "https://github.com/openbenchwork/zeroerase"
+Issues = "https://github.com/openbenchwork/zeroerase/issues"
+
+[project.scripts]
+zeroerase = "zeroerase.cli:main"
+
+[tool.uv]
+default-groups = []
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/zeroerase"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+markers = [
+  "live: exercises real sklearn/scipy/xgboost data paths",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = [".runtime", ".venv", "reports"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W", "UP", "B"]
+ignore = ["E501"]
